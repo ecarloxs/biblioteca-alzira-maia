@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { BookPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { SearchSelect } from "@/components/ui/search-select";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useRpc } from "@/hooks/use-rpc";
 import { hojeISO } from "@/lib/utils";
@@ -40,6 +41,14 @@ export function NewLoanDialog({
     });
     return [...m.entries()].sort(([a], [b]) => a.localeCompare(b, "pt-BR"));
   }, [alunos]);
+
+  const exemplarOptions = useMemo(
+    () =>
+      exemplares
+        .map((x) => ({ value: x.id, label: `${x.livro_titulo} — ${x.codigo_exemplar}` }))
+        .sort((a, b) => a.label.localeCompare(b.label, "pt-BR")),
+    [exemplares]
+  );
 
   async function confirm() {
     const res = await call(
@@ -83,12 +92,14 @@ export function NewLoanDialog({
             </Select>
           </Field>
           <Field label="Exemplar disponível" htmlFor="nl-ex">
-            <Select id="nl-ex" value={exemplarId} onChange={(e) => setExemplarId(e.target.value)}>
-              <option value="">Selecione o exemplar</option>
-              {exemplares.map((x) => (
-                <option key={x.id} value={x.id}>{x.codigo_exemplar} — {x.livro_titulo}</option>
-              ))}
-            </Select>
+            <SearchSelect
+              id="nl-ex"
+              value={exemplarId}
+              onChange={setExemplarId}
+              options={exemplarOptions}
+              placeholder="Digite o título ou o código do livro…"
+              emptyText="Nenhum exemplar disponível encontrado."
+            />
           </Field>
           <Field label="Prazo de devolução" htmlFor="nl-prazo">
             <Input id="nl-prazo" type="date" min={hojeISO()} value={prazo} onChange={(e) => setPrazo(e.target.value)} />
